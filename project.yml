@@ -36,6 +36,9 @@ targets:
         INFOPLIST_FILE: SuperCloudys/Info.plist
         CODE_SIGN_ENTITLEMENTS: SuperCloudys/SuperCloudys.entitlements
     dependencies:
+      - target: ChinaTimeWidget
+        embed: true
+        codeSign: true
       - target: SuperCloudysExtension
         embed: true
         codeSign: true
@@ -58,6 +61,21 @@ targets:
         CODE_SIGN_ENTITLEMENTS: SuperCloudysExtension/SuperCloudysExtension.entitlements
     frameworks:
       - sdk: FinderSync.framework
+
+  ChinaTimeWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ChinaTimeWidget
+        excludes:
+          - "**/*.entitlements"
+      - path: Shared/RegionalTime.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yeshan333.SuperCloudys.ChinaTimeWidget
+        INFOPLIST_FILE: ChinaTimeWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ChinaTimeWidget/ChinaTimeWidget.entitlements
+        SKIP_INSTALL: YES
 
   SuperCloudysTests:
     type: bundle.unit-test

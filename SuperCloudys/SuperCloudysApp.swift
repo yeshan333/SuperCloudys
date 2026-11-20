@@ -7,6 +7,7 @@ struct SuperCloudysApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var dockMonitor = DockMonitor()
     @StateObject private var loginItem = LoginItemManager()
+    @AppStorage("SuperCloudys.showsSingaporeTime") private var showsSingaporeTime = true
 
     init() {
         guard !Self.isRunningTests else { return }
@@ -21,11 +22,15 @@ struct SuperCloudysApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarView()
+            MenuBarView(showsSingaporeTime: $showsSingaporeTime)
                 .environmentObject(dockMonitor)
                 .environmentObject(loginItem)
         } label: {
-            Label(AppConstants.appName, systemImage: "folder.badge.gearshape")
+            if showsSingaporeTime {
+                SingaporeTimeMenuBarLabel()
+            } else {
+                Label(AppConstants.appName, systemImage: "folder.badge.gearshape")
+            }
         }
     }
 }

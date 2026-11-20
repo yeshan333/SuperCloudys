@@ -10,7 +10,7 @@ SuperCloudys 是 macOS 14+ 菜单栏工具，使用 Swift 5.9、SwiftUI 和 AppK
 
 ## 架构
 
-`project.yml` 定义三个目标：非沙盒主应用 `SuperCloudys`、沙盒 Finder 扩展 `SuperCloudysExtension`、测试宿主目标 `SuperCloudysTests`。`Shared/` 编译进主应用和扩展。
+`project.yml` 定义主应用 `SuperCloudys`、Finder 扩展 `SuperCloudysExtension`、北京时间小组件 `ChinaTimeWidget` 和测试目标 `SuperCloudysTests`。主应用在沙盒外运行，两个扩展在沙盒内运行。`Shared/` 编译进主应用和 Finder 扩展。
 
 主应用入口是 `SuperCloudys/SuperCloudysApp.swift`，管理菜单栏、生命周期和 URL 事件。功能分别位于 `Dock/`、`InputSource/`、`BrowserRouting/`、`Clipboard/`；通用服务位于 `Services/`，菜单组件位于 `MenuBar/`。
 

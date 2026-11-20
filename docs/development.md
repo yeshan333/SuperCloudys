@@ -54,7 +54,8 @@ TEST_RUNNER_SUPERCLOUDYS_INPUT_SOURCE_SMOKE=1 xcodebuild test \
 | [Dock](../SuperCloudys/Dock) | Carbon 快捷键、Dock 文件事件监听、窗口轮换 |
 | [Clipboard](../SuperCloudys/Clipboard) | 采集、持久化、搜索和面板，见[实现说明](clipboard-history-design.md) |
 | [SuperCloudysExtension](../SuperCloudysExtension) | 沙盒 Finder Sync 扩展；后台刷新菜单快照 |
-| [Shared](../Shared) | 两个应用目标共享的模型和配置 |
+| [ChinaTimeWidget](../ChinaTimeWidget) | 显示北京时间的 WidgetKit 小组件 |
+| [Shared](../Shared) | 主应用和 Finder 扩展共享的模型和配置 |
 | [SuperCloudysTests](../SuperCloudysTests) | 以主应用为宿主的测试 |
 
 Finder 扩展通过 `supercloudys://open` 将打开请求交给主应用，由主应用调用 `NSWorkspace`。浏览器链接由同一应用入口的 URL 事件处理器接收，按规则选择浏览器后打开。
