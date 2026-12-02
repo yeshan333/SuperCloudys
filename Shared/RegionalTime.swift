@@ -10,6 +10,7 @@ enum RegionalTime {
         return formatter
     }
 
+    static let singaporeDay = formatter("MM-dd", locale: "en_US_POSIX", zone: "Asia/Singapore")
     static let singaporeClock = formatter("HH:mm", locale: "en_US_POSIX", zone: "Asia/Singapore")
     static let beijingClock = formatter("HH:mm", locale: "en_US_POSIX", zone: "Asia/Shanghai")
     static let beijingDay = formatter("M月d日 EEEE", locale: "zh_CN", zone: "Asia/Shanghai")

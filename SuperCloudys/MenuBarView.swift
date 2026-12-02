@@ -181,7 +181,7 @@ struct MenuBarView: View {
 
         Divider()
 
-        Toggle("显示新加坡时间", isOn: $showsSingaporeTime)
+        Toggle("显示新加坡日期和时间", isOn: $showsSingaporeTime)
 
         Toggle("开机自启", isOn: Binding(
             get: { loginItem.isEnabled },
