@@ -9,18 +9,19 @@ final class AppInputSourceControllerTests: XCTestCase {
         let settings: InputSourceSettings
         let service = TestInputSourceService()
         let indicator = TestInputSourceIndicator()
-        var frontmost: String? = "test.editor"
+        var frontmost: String?
         lazy var controller = AppInputSourceController(
             settings: settings, service: service, indicator: indicator,
             frontmostBundleID: { [weak self] in self?.frontmost }
         )
 
-        init(enabled: Bool = true) {
+        init(enabled: Bool = true, bundleID: String = "test.editor") {
+            frontmost = bundleID
             defaults = UserDefaults(suiteName: suiteName)!
             settings = InputSourceSettings(defaults: defaults)
             settings.isEnabled = enabled
             settings.rules = [AppInputSourceRule(
-                bundleID: "test.editor", appName: "Editor", appPath: "/Applications/Editor.app",
+                bundleID: bundleID, appName: "Editor", appPath: "/Applications/Editor.app",
                 inputSource: service.english.id, inputSourceName: service.english.name
             )]
         }
@@ -188,6 +189,34 @@ final class AppInputSourceControllerTests: XCTestCase {
         fixture.controller.applicationDidActivate(bundleID: "test.editor")
         XCTAssertTrue(fixture.indicator.isVisible, "重复激活不应隐藏已有提示")
         fixture.controller.inputSourceDidChange()
+        try await Task.sleep(for: .milliseconds(350))
+
+        XCTAssertEqual(fixture.service.current, fixture.service.chinese.id)
+        XCTAssertEqual(fixture.service.selections, [fixture.service.english.id])
+        XCTAssertTrue(fixture.indicator.contents.isEmpty)
+    }
+
+    @MainActor
+    func testSwitchingTabsWhileCttyStaysFrontmostPreservesManualInputSourceAfterSpuriousActivations() async throws {
+        let fixture = Fixture(bundleID: "sh.ctty")
+        defer { fixture.cleanUp() }
+        let entered = expectation(description: "进入 ctty 后使用默认输入法")
+        fixture.indicator.onShow = { entered.fulfill() }
+        fixture.controller.applicationDidActivate(bundleID: "sh.ctty")
+        await fulfillment(of: [entered], timeout: 2)
+
+        let manuallyChanged = expectation(description: "在 ctty 内手动切换到拼音")
+        fixture.indicator.onShow = { manuallyChanged.fulfill() }
+        fixture.service.current = fixture.service.chinese.id
+        fixture.controller.inputSourceDidChange()
+        await fulfillment(of: [manuallyChanged], timeout: 2)
+        fixture.indicator.onShow = nil
+        fixture.indicator.contents = []
+
+        fixture.controller.applicationDidActivate(bundleID: "test.browser")
+        fixture.controller.applicationDidActivate(bundleID: nil)
+        fixture.controller.applicationDidActivate(bundleID: "sh.ctty")
+        XCTAssertTrue(fixture.indicator.isVisible, "切换标签时保留当前输入法提示")
         try await Task.sleep(for: .milliseconds(350))
 
         XCTAssertEqual(fixture.service.current, fixture.service.chinese.id)

@@ -48,8 +48,9 @@ final class AppInputSourceController: ObservableObject {
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] notification in
-            let bundleID = (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?
-                .bundleIdentifier
+            guard let application = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
+                as? NSRunningApplication else { return }
+            let bundleID = application.bundleIdentifier
             MainActor.assumeIsolated { self?.applicationDidActivate(bundleID: bundleID) }
         }
         sourcesObserver = DistributedNotificationCenter.default().addObserver(
@@ -132,9 +133,9 @@ final class AppInputSourceController: ObservableObject {
         sources = service.availableSources()
     }
 
-    /// 同一应用内的重复激活不算重新进入，保留用户手动选择的输入法。
+    /// 用当前前台应用校验通知，避免过期通知打断同一应用内的手动输入法选择。
     func applicationDidActivate(bundleID: String?) {
-        guard bundleID != lastActivatedBundleID else { return }
+        guard bundleID == frontmostBundleID(), bundleID != lastActivatedBundleID else { return }
         lastActivatedBundleID = bundleID
         scheduleSwitch(for: bundleID)
     }

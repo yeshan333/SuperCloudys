@@ -8,6 +8,12 @@
 
 相关代码：[DockAppLauncher.swift](../SuperCloudys/Dock/DockAppLauncher.swift)。复测未启动、后台、前台多窗口三种情况。
 
+## 切换同一应用的标签时恢复了默认输入法
+
+过期的应用激活通知曾覆盖已记录的前台应用，导致随后的重复通知重新应用默认输入法。现在先核对通知和当前前台应用，再判断应用是否变化。
+
+相关代码：[AppInputSourceController.swift](../SuperCloudys/InputSource/AppInputSourceController.swift)。在 ctty 手动切换输入法后，连续切换标签应保留手动选择。从另一个 App 切回 ctty 时应恢复默认输入法。
+
 ## 剪贴板方向键跳过条目
 
 列表分组和方向键使用不同顺序会造成跳选。排序统一为固定优先、`lastUsedAt ?? createdAt` 倒序，日期分组也使用同一时间字段。
